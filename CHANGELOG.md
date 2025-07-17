@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Add `SessionSidManager` class
+
+### Removed
+
+- Remove `SessionSidTrait`
+
 ## [0.3.2] - 2026-12-29
 
 ### Added

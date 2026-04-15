@@ -10,6 +10,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Add autoregistration of `offline_access` scope
+- Add `$refreshTokenRequireOfflineAccess` to `AuthCodeGrant`
+- Add `refresh_token_require_offline_access_scope` configuration parameter with a default value of `false`
 
 ## [0.3.2] - 2026-12-29
 

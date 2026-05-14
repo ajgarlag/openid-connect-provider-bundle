@@ -10,6 +10,7 @@ use Ajgarlag\Bundle\OpenIDConnectProviderBundle\Controller\DiscoveryController;
 use Ajgarlag\Bundle\OpenIDConnectProviderBundle\Controller\EndSessionController;
 use Ajgarlag\Bundle\OpenIDConnectProviderBundle\Controller\JwksController;
 use Ajgarlag\Bundle\OpenIDConnectProviderBundle\Event\ProviderMetadataResolveEvent;
+use Ajgarlag\Bundle\OpenIDConnectProviderBundle\EventListener\CoreRecommendedProviderMetadataListener;
 use Ajgarlag\Bundle\OpenIDConnectProviderBundle\EventListener\CoreRequiredProviderMetadataListener;
 use Ajgarlag\Bundle\OpenIDConnectProviderBundle\EventListener\PostLogoutRedirectListener;
 use Ajgarlag\Bundle\OpenIDConnectProviderBundle\EventListener\RpInitiatedLogoutProviderMetadataListener;
@@ -60,6 +61,16 @@ return static function (ContainerConfigurator $container): void {
             ])
             ->tag('kernel.event_listener', ['event' => LogoutEvent::class, 'method' => 'onLogout'])
         ->alias(PostLogoutRedirectListener::class, 'ajgarlag.openid_connect_provider.listener.post_logout_redirect')
+
+        ->set('ajgarlag.openid_connect_provider.listener.provider_metadata.core_recommended', CoreRecommendedProviderMetadataListener::class)
+            ->args([
+                service('router'),
+                null,
+                null,
+                null,
+            ])
+            ->tag('kernel.event_listener', ['event' => ProviderMetadataResolveEvent::class, 'method' => 'onProviderMetadataResolve'])
+        ->alias(CoreRecommendedProviderMetadataListener::class, 'ajgarlag.openid_connect_provider.listener.provider_metadata.core_recommended')
 
         ->set('ajgarlag.openid_connect_provider.listener.provider_metadata.core_required', CoreRequiredProviderMetadataListener::class)
             ->args([

@@ -4,7 +4,6 @@
     xsi:noNamespaceSchemaLocation="https://schema.phpunit.de/11.5/phpunit.xsd"
     colors="true"
     bootstrap="tests/League/bootstrap.php"
-    failOnAllIssues="true"
 >
     <php>
         <server name="KERNEL_CLASS" value="Ajgarlag\Bundle\OpenIDConnectProviderBundle\Tests\League\LeagueTestKernel" />

@@ -11,7 +11,9 @@ use Ajgarlag\Bundle\OpenIDConnectProviderBundle\DependencyInjection\Compiler\End
 use Ajgarlag\Bundle\OpenIDConnectProviderBundle\DependencyInjection\Compiler\IdTokenGrantCompilerPass;
 use Ajgarlag\Bundle\OpenIDConnectProviderBundle\DependencyInjection\Compiler\JwksControllerCompilerPass;
 use Ajgarlag\Bundle\OpenIDConnectProviderBundle\DependencyInjection\Compiler\OpenIdScopeCompilerPass;
+use Ajgarlag\Bundle\OpenIDConnectProviderBundle\DependencyInjection\Compiler\PromptCompilerPass;
 use Ajgarlag\Bundle\OpenIDConnectProviderBundle\DependencyInjection\Compiler\StorageCompilerPass;
+use Symfony\Component\DependencyInjection\Compiler\PassConfig;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Extension\ExtensionInterface;
 use Symfony\Component\HttpKernel\Bundle\Bundle;
@@ -26,6 +28,7 @@ final class AjgarlagOpenIDConnectProviderBundle extends Bundle
     public function build(ContainerBuilder $container): void
     {
         $container
+            ->addCompilerPass(new PromptCompilerPass(), PassConfig::TYPE_BEFORE_OPTIMIZATION, PromptCompilerPass::getPriority())
             ->addCompilerPass(new AuthCodeGrantCompilerPass())
             ->addCompilerPass(new AuthorizationServerCompilerPass())
             ->addCompilerPass(new EndSessionControllerCompilerPass())

@@ -100,4 +100,32 @@ final class AuthorizationEndpointTest extends AbstractAcceptanceTestCase
         $this->assertArrayHasKey('expires_in', $fragment);
         $this->assertEqualsWithDelta(3600, $fragment['expires_in'], 1.0);
     }
+
+    public function testPromptNoneWithUnauthenticatedUser(): void
+    {
+        $client = self::createClient();
+
+        $client->request(
+            'GET',
+            '/authorize',
+            [
+                'client_id' => FixtureFactory::FIXTURE_CLIENT_OPENID_CONNECT,
+                'response_type' => 'code',
+                'state' => 'foobar',
+                'scope' => 'openid',
+                'nonce' => 'n0nc3',
+                'prompt' => 'none',
+            ]
+        );
+
+        $response = $client->getResponse();
+
+        $this->assertSame(401, $response->getStatusCode());
+        $this->assertSame('application/json', $response->headers->get('Content-Type'));
+
+        $jsonResponse = json_decode($response->getContent(), true);
+
+        $this->assertSame('login_required', $jsonResponse['error']);
+        $this->assertSame('The authorization server requires end-user authentication', $jsonResponse['error_description']);
+    }
 }

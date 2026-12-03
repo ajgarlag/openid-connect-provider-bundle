@@ -128,4 +128,30 @@ final class AuthorizationEndpointTest extends AbstractAcceptanceTestCase
         $this->assertSame('login_required', $jsonResponse['error']);
         $this->assertSame('The authorization server requires end-user authentication', $jsonResponse['error_description']);
     }
+
+    public function testPromptLoginWithAuthenticatedUser(): void
+    {
+        $client = self::createClient();
+
+        $client->loginUser($this->getUser());
+
+        $client->request(
+            'GET',
+            '/authorize',
+            [
+                'client_id' => FixtureFactory::FIXTURE_CLIENT_OPENID_CONNECT,
+                'response_type' => 'code',
+                'state' => 'foobar',
+                'scope' => 'openid',
+                'nonce' => 'n0nc3',
+                'prompt' => 'login',
+            ]
+        );
+
+        $response = $client->getResponse();
+
+        $this->assertSame(302, $response->getStatusCode());
+        $this->assertTrue($response->headers->has('Location'));
+        $this->assertSame('http://localhost/login', $response->headers->get('Location'));
+    }
 }

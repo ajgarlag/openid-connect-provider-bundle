@@ -6,6 +6,7 @@ namespace Ajgarlag\Bundle\OpenIDConnectProviderBundle\DependencyInjection\Compil
 
 use Ajgarlag\Bundle\OpenIDConnectProviderBundle\Security\Http\EntryPoint\PromptEntryPointDecorator;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
+use Symfony\Component\DependencyInjection\Compiler\ServiceLocatorTagPass;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\DependencyInjection\Reference;
@@ -20,6 +21,7 @@ final class PromptCompilerPass implements CompilerPassInterface
         }
 
         $authorizationEndpointRoute = $container->getDefinition('ajgarlag.openid_connect_provider.controller.discovery')->getArgument(2);
+        $decoratorsMap = [];
 
         foreach ($firewalls as $firewallName) {
             $configId = \sprintf('security.firewall.map.config.%s', $firewallName);
@@ -67,7 +69,16 @@ final class PromptCompilerPass implements CompilerPassInterface
             $container
                 ->getDefinition($exceptionListenerId)
                 ->replaceArgument(4, new Reference($decoratorId));
+
+            $decoratorsMap[$decoratorId] = new Reference($decoratorId);
         }
+
+        $locator = ServiceLocatorTagPass::register($container, $decoratorsMap);
+
+        $container
+            ->getDefinition('ajgarlag.openid_connect_provider.controller.authorization')
+            ->setArgument('$entryPoints', $locator)
+        ;
     }
 
     public static function getPriority(): int

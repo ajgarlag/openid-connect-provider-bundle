@@ -28,7 +28,7 @@ jobs:
             dependency-versions: 'lowest'
             experimental: false
           - php: 'latest'
-            symfony: '8.2.*'
+            symfony: '8.3.*'
             dependency-versions: 'highest'
             composer-stable: '0'
             experimental: true

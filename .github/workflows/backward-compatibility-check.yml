@@ -1,0 +1,35 @@
+name: backward compatibility check
+
+on:
+  pull_request: ~
+  push: ~
+  schedule:
+      # Do not make it the first of the month and/or midnight since it is a very busy time
+      - cron: '42 10 5 * *'
+  workflow_dispatch: ~
+
+jobs:
+  backward-compatibility-check:
+    name: backward compatibility check
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: set up php
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.5"
+          tools: composer
+
+      - name: require roave backward compatibility check
+        run: composer require --no-scripts --no-install --dev roave/backward-compatibility-check --ansi
+
+      - name: install composer dependencies
+        uses: ramsey/composer-install@v4
+
+      - name: check for bc breaks
+        run: vendor/bin/roave-backward-compatibility-check --install-development-dependencies --format=github-actions

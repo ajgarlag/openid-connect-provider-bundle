@@ -6,6 +6,7 @@ use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
 
 use Ajgarlag\Bundle\OpenIDConnectProviderBundle\Command\SaveRelyingPartyCommand;
 use Ajgarlag\Bundle\OpenIDConnectProviderBundle\Command\ShowRelyingPartyCommand;
+use Ajgarlag\Bundle\OpenIDConnectProviderBundle\Controller\AuthorizationController;
 use Ajgarlag\Bundle\OpenIDConnectProviderBundle\Controller\DiscoveryController;
 use Ajgarlag\Bundle\OpenIDConnectProviderBundle\Controller\EndSessionController;
 use Ajgarlag\Bundle\OpenIDConnectProviderBundle\Controller\JwksController;
@@ -73,6 +74,16 @@ return static function (ContainerConfigurator $container): void {
             ])
             ->tag('console.command', ['command' => 'ajgarlag:openid-connect-provider:save-relying-party'])
         ->alias(SaveRelyingPartyCommand::class, 'ajgarlag.openid_connect_provider.command.save_relying_party')
+
+        ->set('ajgarlag.openid_connect_provider.controller.authorization', AuthorizationController::class)
+            ->args([
+                service('.inner'),
+                service('security.helper'),
+                null,
+                service('league.oauth2_server.factory.psr_http'),
+                service('league.oauth2_server.factory.http_foundation'),
+            ])
+            ->decorate('league.oauth2_server.controller.authorization')
 
         ->set('ajgarlag.openid_connect_provider.controller.discovery', DiscoveryController::class)
             ->args([

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Ajgarlag\Bundle\OpenIDConnectProviderBundle\Controller;
 
+use Ajgarlag\Bundle\OpenIDConnectProviderBundle\OpenIDConnect\Jwk\RsaJwk;
+use Ajgarlag\Bundle\OpenIDConnectProviderBundle\OpenIDConnect\Kid\KidGeneratorInterface;
 use League\OAuth2\Server\CryptKey;
 use League\OAuth2\Server\CryptKeyInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -14,29 +16,20 @@ final readonly class JwksController
 
     public function __construct(
         CryptKeyInterface|string $publicKey,
+        private KidGeneratorInterface $kidGenerator,
     ) {
         $this->publicKey = \is_string($publicKey) ? new CryptKey($publicKey) : $publicKey;
     }
 
     public function __invoke(): JsonResponse
     {
-        $openSslAsymmetricKey = openssl_pkey_get_public($this->publicKey->getKeyContents());
-        if (false === $openSslAsymmetricKey) {
-            throw new \RuntimeException('Cannot get public key');
-        }
-
-        $keyDetails = openssl_pkey_get_details($openSslAsymmetricKey);
-        if (false === $keyDetails) {
-            throw new \RuntimeException('Cannot get key details');
-        }
+        $jwk = new RsaJwk($this->publicKey);
 
         return new JsonResponse(
             [
                 'keys' => [[
-                    'kty' => 'RSA',
-                    'kid' => sha1($this->publicKey->getKeyContents()),
-                    'n' => rtrim(strtr(base64_encode((string) $keyDetails['rsa']['n']), '+/', '-_'), '='),
-                    'e' => rtrim(strtr(base64_encode((string) $keyDetails['rsa']['e']), '+/', '-_'), '='),
+                    'kid' => $this->kidGenerator->generate(),
+                    ...$jwk->toArray(),
                 ]],
             ],
             JsonResponse::HTTP_OK,

@@ -22,14 +22,32 @@ final readonly class Driver implements MappingDriver
 
     public function loadMetadataForClass($className, ClassMetadata $metadata): void
     {
-        if (!$metadata instanceof ORMClassMetadata) {
-            throw new \InvalidArgumentException(\sprintf('"$metadata" must be an instance of "%s"', ORMClassMetadata::class));
-        }
-
         match ($className) {
-            RelyingParty::class => $this->buildRelyingPartyMetadata($metadata),
+            RelyingParty::class => $this->buildRelyingPartyMetadata($this->assertValidMetadata($className, $metadata)),
             default => throw new \RuntimeException(\sprintf('%s cannot load metadata for class %s', self::class, $className)),
         };
+    }
+
+    /**
+     * @template T of object
+     *
+     * @param class-string<T> $className
+     * @param ClassMetadata<object> $metadata
+     *
+     * @return ORMClassMetadata<T>
+     */
+    private function assertValidMetadata(string $className, ClassMetadata $metadata): ORMClassMetadata
+    {
+        if (!$metadata instanceof ORMClassMetadata) {
+            throw new \InvalidArgumentException();
+        }
+
+        if ($className !== $metadata->getName()) {
+            throw new \InvalidArgumentException();
+        }
+
+        /** @var ORMClassMetadata<T> $metadata */
+        return $metadata;
     }
 
     public function getAllClassNames(): array

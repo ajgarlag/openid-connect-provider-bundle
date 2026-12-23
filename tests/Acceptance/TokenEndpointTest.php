@@ -51,6 +51,11 @@ final class TokenEndpointTest extends AbstractAcceptanceTestCase
         $this->assertNotEmpty($token->claims()->get('aud'));
         $this->assertNotEmpty($token->claims()->get('exp'));
         $this->assertNotEmpty($token->claims()->get('iat'));
+
+        $client->request('GET', '/jwks');
+        $jwks = json_decode((string) $client->getResponse()->getContent(), true, flags: \JSON_THROW_ON_ERROR);
+
+        $this->assertSame($jwks['keys'][0]['kid'], $token->headers()->get('kid'));
     }
 
     public function testClientCredentialsFlowOmitsIdToken(): void

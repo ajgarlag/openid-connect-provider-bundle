@@ -7,6 +7,7 @@ namespace Ajgarlag\Bundle\OpenIDConnectProviderBundle\OpenIDConnect;
 use Ajgarlag\Bundle\OpenIDConnectProviderBundle\Event\IdTokenIssuedEvent;
 use Ajgarlag\Bundle\OpenIDConnectProviderBundle\Model\IdToken;
 use Ajgarlag\Bundle\OpenIDConnectProviderBundle\OAuth2\IdTokenGrant;
+use Ajgarlag\Bundle\OpenIDConnectProviderBundle\OpenIDConnect\Kid\KidGeneratorInterface;
 use Lcobucci\JWT\Builder;
 use League\OAuth2\Server\Entities\AccessTokenEntityInterface;
 use League\OAuth2\Server\Entities\UserEntityInterface;
@@ -23,10 +24,11 @@ final class IdTokenResponse extends BaseIdTokenResponse
     public function __construct(
         IdentityProviderInterface $identityProvider,
         ClaimExtractor $claimExtractor,
+        KidGeneratorInterface $kidGenerator,
         private readonly EventDispatcherInterface $eventDispatcher,
         private readonly RequestStack $requestStack,
     ) {
-        parent::__construct($identityProvider, $claimExtractor);
+        parent::__construct($identityProvider, $claimExtractor, $kidGenerator->generate());
     }
 
     protected function getBuilder(AccessTokenEntityInterface $accessToken, UserEntityInterface $userEntity): Builder

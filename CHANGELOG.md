@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Add `kid` field to the ID Token header
+
+### Changed
+
+- Change `JwksController::__construct` signature
+- Change `IdTokenResponse::__construct` signature
+
 ## [0.3.2] - 2026-12-29
 
 ### Added

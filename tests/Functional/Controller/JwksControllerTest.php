@@ -15,5 +15,16 @@ final class JwksControllerTest extends WebTestCase
 
         $this->assertResponseIsSuccessful();
         $this->assertResponseHeaderSame('Access-Control-Allow-Origin', '*');
+        $this->assertResponseFormatSame('json');
+
+        $response = json_decode((string) $client->getResponse()->getContent(), true, flags: \JSON_THROW_ON_ERROR);
+
+        $this->assertCount(1, $response['keys']);
+        $this->assertSame('RSA', $response['keys'][0]['kty']);
+        $this->assertSame('AQAB', $response['keys'][0]['e']);
+        $this->assertSame(
+            'QSM-TymLfZE6gATMtPe3Jf3wgnVAcOOd3VlPYPKdh1o',
+            $response['keys'][0]['kid']
+        );
     }
 }

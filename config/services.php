@@ -15,6 +15,9 @@ use Ajgarlag\Bundle\OpenIDConnectProviderBundle\Logout\PostLogoutRedirectUriStor
 use Ajgarlag\Bundle\OpenIDConnectProviderBundle\Manager\RelyingPartyManagerInterface;
 use Ajgarlag\Bundle\OpenIDConnectProviderBundle\OAuth2\IdTokenGrant;
 use Ajgarlag\Bundle\OpenIDConnectProviderBundle\OpenIDConnect\IdTokenResponse;
+use Ajgarlag\Bundle\OpenIDConnectProviderBundle\OpenIDConnect\Jwk\RsaJwk;
+use Ajgarlag\Bundle\OpenIDConnectProviderBundle\OpenIDConnect\Kid\KidGeneratorInterface;
+use Ajgarlag\Bundle\OpenIDConnectProviderBundle\OpenIDConnect\Kid\KidJwkThumbprintGenerator;
 use Ajgarlag\Bundle\OpenIDConnectProviderBundle\Repository\IdentityProvider;
 use League\Bundle\OAuth2ServerBundle\Manager\ClientManagerInterface;
 use OpenIDConnectServer\ClaimExtractor;
@@ -38,6 +41,7 @@ return static function (ContainerConfigurator $container): void {
             ->args([
                 service('ajgarlag.openid_connect_provider.repository.identity_provider'),
                 service('ajgarlag.openid_connect_provider.openid_connect.claim_extractor'),
+                service('ajgarlag.openid_connect_provider.kid_generator'),
                 service('event_dispatcher'),
                 service('request_stack'),
             ])
@@ -103,7 +107,8 @@ return static function (ContainerConfigurator $container): void {
 
         ->set('ajgarlag.openid_connect_provider.controller.jwks', JwksController::class)
             ->args([
-                null,
+                service('ajgarlag.openid_connect_provider.rsa_jwk'),
+                service('ajgarlag.openid_connect_provider.kid_generator'),
             ])
             ->tag('controller.service_arguments')
         ->alias(JwksController::class, 'ajgarlag.openid_connect_provider.controller.jwks')
@@ -115,5 +120,18 @@ return static function (ContainerConfigurator $container): void {
             ])
         ->alias(CachePostLogoutRedirectUriStorage::class, 'ajgarlag.openid_connect_provider.logout.post_logout_redirect_storage.cache')
         ->alias(PostLogoutRedirectUriStorageInterface::class, 'ajgarlag.openid_connect_provider.logout.post_logout_redirect_storage.cache')
+
+        ->set('ajgarlag.openid_connect_provider.rsa_jwk', RsaJwk::class)
+            ->args([
+                null,
+            ])
+        ->alias(RsaJwk::class, 'ajgarlag.openid_connect_provider.rsa_jwk')
+
+        ->set('ajgarlag.openid_connect_provider.kid_generator', KidJwkThumbprintGenerator::class)
+            ->args([
+                service('ajgarlag.openid_connect_provider.rsa_jwk'),
+            ])
+        ->alias(KidJwkThumbprintGenerator::class, 'ajgarlag.openid_connect_provider.kid_generator')
+        ->alias(KidGeneratorInterface::class, 'ajgarlag.openid_connect_provider.kid_generator')
     ;
 };

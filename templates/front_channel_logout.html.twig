@@ -10,28 +10,59 @@
             <h1>Logging out from relying parties</h1>
             <script>
                 const clients = [];
+                const targetUri = {{ target_uri|json_encode|raw }};
+                let countdownInterval;
+                let logoutTimeout;
+
+                function startCountdown() {
+                    if (countdownInterval) {
+                        return;
+                    }
+
+                    document.getElementById('continue').style.display = 'block';
+                    clearTimeout(logoutTimeout);
+
+                    let countdown = 5;
+                    const timer = document.getElementById('timer');
+                    countdownInterval = setInterval(() => {
+                        countdown--;
+                        timer.innerText = countdown;
+
+                        if (countdown === 0) {
+                            clearInterval(countdownInterval);
+                            window.location.href = targetUri;
+                        }
+                    }, 1000);
+                }
+
+                function finishClient(clientId, indicatorId, indicator) {
+                    const index = clients.indexOf(clientId);
+                    if (index === -1) {
+                        return;
+                    }
+
+                    document.getElementById(indicatorId).innerText = indicator;
+                    clients.splice(index, 1);
+
+                    if (clients.length === 0) {
+                        startCountdown();
+                    }
+                }
             </script>
             <ul>
                 {% for client_id, uri in front_channel_logout_uris %}
-                    <li>Logging out from <strong>{{ client_id }}</strong>: <span id="{{ client_id }}_indicator">⚙️</span></li>
-                    <iframe id="{{ client_id }}" name="{{ client_id }}" src="{{ uri }}" style="display:none;" width="0" height="0"></iframe>
+                    {% set client_index = loop.index0 %}
+                    <li>Logging out from <strong>{{ client_id }}</strong>: <span id="client-{{ client_index }}-indicator">⚙️</span></li>
+                    <iframe id="client-{{ client_index }}" src="{{ uri }}" style="display:none;" width="0" height="0"></iframe>
                     <script>
-                        clients.push('{{ client_id }}');
+                        clients.push({{ client_id|json_encode|raw }});
 
-                        document.getElementById('{{ client_id }}').addEventListener('load', () => {
-                            document.getElementById('{{ client_id }}_indicator').innerText = '👍';
-                            clients.splice(clients.indexOf('{{ client_id }}'), 1);
-                            if (clients.length === 0) {
-                                document.getElementById('continue').style.display = 'block';
-                            }
+                        document.getElementById('client-{{ client_index }}').addEventListener('load', () => {
+                            finishClient({{ client_id|json_encode|raw }}, 'client-{{ client_index }}-indicator', '👍');
                         });
 
-                        document.getElementById('{{ client_id }}').addEventListener('error', () => {
-                            document.getElementById('{{ client_id }}_indicator').innerText = '👎';
-                            clients.splice(clients.indexOf('{{ client_id }}'), 1);
-                            if (clients.length === 0) {
-                                document.getElementById('continue').style.display = 'block';
-                            }
+                        document.getElementById('client-{{ client_index }}').addEventListener('error', () => {
+                            finishClient({{ client_id|json_encode|raw }}, 'client-{{ client_index }}-indicator', '👎');
                         });
                     </script>
                 {% endfor %}
@@ -45,19 +76,14 @@
                 </p>
             </div>
             <script>
-                let countdown = 5;
-                const timer = document.getElementById('timer');
-                const targetUri = {{ target_uri|json_encode|raw }};
-
-                const countdownInterval = setInterval(() => {
-                    countdown--;
-                    timer.innerText = countdown;
-
-                    if (countdown === 0) {
-                        clearInterval(countdownInterval);
-                        window.location.href = targetUri;
-                    }
-                }, 1000);
+                if (clients.length === 0) {
+                    startCountdown();
+                } else {
+                    logoutTimeout = setTimeout(() => {
+                        clients.length = 0;
+                        startCountdown();
+                    }, 30000);
+                }
             </script>
         </dialog>
     </body>

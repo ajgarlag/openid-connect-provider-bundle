@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Add `ProviderMetadataResolveEvent` for provider metadata resolution
+
+### Changed
+
+- Change `DiscoveryController::__construct` signature
+
 ## [0.3.2] - 2026-12-29
 
 ### Added

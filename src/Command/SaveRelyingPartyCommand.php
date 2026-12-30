@@ -32,6 +32,9 @@ final class SaveRelyingPartyCommand extends Command
             ->addOption('add-post-logout-redirect-uri', null, InputOption::VALUE_REQUIRED | InputOption::VALUE_IS_ARRAY, 'Add allowed post logout redirect uri to the client.', [])
             ->addOption('remove-post-logout-redirect-uri', null, InputOption::VALUE_REQUIRED | InputOption::VALUE_IS_ARRAY, 'Remove allowed post logout redirect uri to the client.', [])
 
+            ->addOption('set-front-channel-logout-uri', null, InputOption::VALUE_REQUIRED, 'Set front channel logout uri.')
+            ->addOption('unset-front-channel-logout-uri', null, InputOption::VALUE_NONE, 'Unset front channel logout uri.')
+
             ->addArgument('identifier', InputArgument::REQUIRED, 'The client identifier')
         ;
     }
@@ -46,9 +49,37 @@ final class SaveRelyingPartyCommand extends Command
             return Command::FAILURE;
         }
 
+        $frontChannelLogoutUri = $input->getOption('set-front-channel-logout-uri');
+        $unsetFrontChannelLogoutUri = $input->getOption('unset-front-channel-logout-uri');
+
+        if (null !== $frontChannelLogoutUri && $unsetFrontChannelLogoutUri) {
+            $io->error('Cannot specify "--set-front-channel-logout-uri" and "--unset-front-channel-logout-uri" at the same time.');
+
+            return Command::INVALID;
+        }
+
+        if (null !== $frontChannelLogoutUri) {
+            if (!\is_string($frontChannelLogoutUri) || '' === $frontChannelLogoutUri) {
+                $io->error('The front channel logout URI cannot be empty.');
+
+                return Command::INVALID;
+            }
+
+            try {
+                new RedirectUri($frontChannelLogoutUri);
+            } catch (\RuntimeException $exception) {
+                $io->error($exception->getMessage());
+
+                return Command::INVALID;
+            }
+        }
+
         $relyingParty = $this->relyingPartyManager->get($client);
 
         $relyingParty->setPostLogoutRedirectUris(...$this->getClientRelatedModelsFromInput($input, RedirectUri::class, $relyingParty->getPostLogoutRedirectUris(), 'post-logout-redirect-uri'));
+        if ($unsetFrontChannelLogoutUri || null !== $frontChannelLogoutUri) {
+            $relyingParty->setFrontChannelLogoutUri($unsetFrontChannelLogoutUri ? null : $frontChannelLogoutUri);
+        }
 
         $this->relyingPartyManager->save($relyingParty);
 

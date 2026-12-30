@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Add `SessionSidManager` class
+
+### Removed
+
+- Remove `SessionSidTrait`
+
 ## [0.3.2] - 2026-12-29
 
 ### Added
@@ -33,6 +41,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Add a new `$clientClass` parameter to `Driver` to support custom clients
 - Add `kid` value in JWKS
 - Add support for `league/oauth2-server-bundle:^2`
+- Add Front-Channel Logout support
 
 ### Changed
 
